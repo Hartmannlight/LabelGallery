@@ -2,8 +2,13 @@ name: Build and publish Docker image
 
 on:
   push:
-    branches: ["main"]
+    tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      sdk_ref:
+        description: PrintHub SDK branch or tag
+        required: true
+        default: feat/sdk-api-adoption
 
 permissions:
   contents: read
@@ -13,8 +18,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Check out LabelGallery
         uses: actions/checkout@v4
+        with:
+          path: workspace/LabelGallery
+
+      - name: Check out matching PrintHub SDK
+        uses: actions/checkout@v4
+        with:
+          repository: Hartmannlight/printhub-sdk
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.sdk_ref || github.ref_name }}
+          path: workspace/printhub-sdk
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -42,7 +56,8 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
-          context: .
+          context: workspace
+          file: workspace/LabelGallery/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}

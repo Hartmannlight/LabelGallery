@@ -1,0 +1,8 @@
+**
+!LabelGallery/
+!LabelGallery/**
+!printhub-sdk/
+!printhub-sdk/**
+**/.git
+**/node_modules
+**/dist

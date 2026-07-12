@@ -1,4 +1,4 @@
-FROM node:20-alpine AS build
+FROM node:22-alpine AS build
 
 WORKDIR /workspace
 
@@ -6,11 +6,11 @@ COPY printhub-sdk ./printhub-sdk
 COPY LabelGallery ./LabelGallery
 
 WORKDIR /workspace/printhub-sdk
-RUN npm install
+RUN npm ci
 RUN npm run build
 
 WORKDIR /workspace/LabelGallery
-RUN npm install
+RUN npm ci
 RUN npm run build
 
 FROM nginx:1.27-alpine
